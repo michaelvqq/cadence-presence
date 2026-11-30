@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Cadence Presence app icon</title>
+  <rect x="80" y="80" width="864" height="864" rx="192" fill="#4f46e5"/>
+  <g fill="#fff">
+    <rect x="304" y="368" width="96" height="288" rx="48"/>
+    <rect x="464" y="296" width="96" height="432" rx="48"/>
+    <rect x="624" y="400" width="96" height="224" rx="48"/>
+  </g>
+</svg>

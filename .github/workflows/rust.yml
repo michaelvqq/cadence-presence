@@ -1,0 +1,50 @@
+name: Rust macOS
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.89.0
+        with:
+          components: rustfmt, clippy
+      - name: Formatting
+        run: cargo fmt --check
+      - name: Unit, synthetic adapter, and fake IPC tests
+        run: cargo test --locked
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Release build
+        run: cargo build --release --locked
+      - name: Development bundle
+        run: bash scripts/build-macos.sh
+      - name: Bundle smoke checks (no GUI)
+        run: bash scripts/check-macos-bundle.sh
+      - name: Bounded package failure checks (fake tools, no GUI)
+        run: python3 scripts/test-macos-package.py
+      - name: Native helper Cargo profiles and relocation (no players)
+        run: python3 scripts/test-native-build.py
+      - name: Native local DMG and read-only mount inspection (no GUI)
+        run: bash scripts/build-macos-dmg.sh
+      - name: Isolated CLI checks (no GUI, players, or Discord)
+        shell: bash
+        run: |
+          set -euo pipefail
+          config_dir="$(mktemp -d "$RUNNER_TEMP/cadence-config.XXXXXX")"
+          binary="dist/Cadence Presence.app/Contents/MacOS/cadence-presence"
+          "$binary" --config "$config_dir/config.toml" --help
+          "$binary" --config "$config_dir/config.toml" --check-config
+          test ! -e "$config_dir/config.toml"
+          cat > "$config_dir/config.toml" <<'TOML'
+          discord_application_id = "123456789012345678"
+          sharing_enabled = false
+          player = "automatic"
+          TOML
+          "$binary" --config "$config_dir/config.toml" --check-config
