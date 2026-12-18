@@ -125,7 +125,7 @@ fn payload(activity: &Activity) -> Value {
     let mut value = json!({"type":2});
     let title = text(&activity.title);
     if !title.is_empty() {
-        value["details"] = title.into();
+        value["details"] = title.clone().into();
     }
     // Show the album without requiring artwork or unsupported custom fields.
     let state = match (activity.artist.is_empty(), activity.album.is_empty()) {
@@ -136,6 +136,14 @@ fn payload(activity: &Activity) -> Value {
     };
     if !state.is_empty() {
         value["state"] = text(&state).into();
+    }
+    // Without this, Discord's compact status line ("Listening to …" in the
+    // member list) shows the application name instead of the track.
+    // 2 = details (title), 1 = state (artist/album).
+    if !title.is_empty() {
+        value["status_display_type"] = 2.into();
+    } else if !state.is_empty() {
+        value["status_display_type"] = 1.into();
     }
     if let Some((start, end)) = activity.timestamps {
         if start >= 0 && end > start {

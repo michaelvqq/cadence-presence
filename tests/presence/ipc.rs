@@ -161,7 +161,7 @@ fn ipc_serializes_listening_payload_and_clear_with_acknowledgments() {
         assert_eq!(
             request["args"]["activity"],
             json!({
-                "type":2, "details":"Track", "state":"Artist — Album",
+                "type":2, "status_display_type":2, "details":"Track", "state":"Artist — Album",
                 "timestamps":{"start":970,"end":1150}
             })
         );
@@ -226,7 +226,7 @@ fn ipc_rejects_insecure_or_oversized_artwork_urls() {
             let (_, request) = receive(&mut stream);
             assert_eq!(
                 request["args"]["activity"],
-                json!({"type":2,"details":"Track","state":"Artist — Album",
+                json!({"type":2,"status_display_type":2,"details":"Track","state":"Artist — Album",
                     "timestamps":{"start":970,"end":1150}})
             );
             ack(&mut stream, &request);
@@ -250,7 +250,7 @@ fn ipc_omits_empty_optional_fields_and_defensively_clamps_direct_activities() {
         let (_, request) = receive(&mut stream);
         assert_eq!(
             request["args"]["activity"],
-            json!({"type":2,"details":"é".repeat(64)})
+            json!({"type":2,"status_display_type":2,"details":"é".repeat(64)})
         );
         ack(&mut stream, &request);
     });
