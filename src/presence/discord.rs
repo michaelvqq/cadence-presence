@@ -123,17 +123,28 @@ impl PresenceTransport for DiscordTransport {
 
 fn payload(activity: &Activity) -> Value {
     let mut value = json!({"type":2});
-    let title = text(&activity.title);
+    // Discord's compact status line shows a single field, so the title line
+    // carries the artist too ("Track — Artist"); the album goes underneath.
+    let (title, state) = match (
+        activity.title.is_empty(),
+        activity.artist.is_empty(),
+        activity.album.is_empty(),
+    ) {
+        (false, false, _) => (
+            text(&format!("{} — {}", activity.title, activity.artist)),
+            text(&activity.album),
+        ),
+        (false, true, _) => (text(&activity.title), text(&activity.album)),
+        (true, false, false) => (
+            String::new(),
+            format!("{} — {}", text(&activity.artist), text(&activity.album)),
+        ),
+        (true, false, true) => (String::new(), text(&activity.artist)),
+        (true, true, _) => (String::new(), text(&activity.album)),
+    };
     if !title.is_empty() {
         value["details"] = title.clone().into();
     }
-    // Show the album without requiring artwork or unsupported custom fields.
-    let state = match (activity.artist.is_empty(), activity.album.is_empty()) {
-        (false, false) => format!("{} — {}", text(&activity.artist), text(&activity.album)),
-        (false, true) => text(&activity.artist),
-        (true, false) => text(&activity.album),
-        (true, true) => String::new(),
-    };
     if !state.is_empty() {
         value["state"] = text(&state).into();
     }

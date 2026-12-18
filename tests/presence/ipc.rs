@@ -161,7 +161,7 @@ fn ipc_serializes_listening_payload_and_clear_with_acknowledgments() {
         assert_eq!(
             request["args"]["activity"],
             json!({
-                "type":2, "status_display_type":2, "details":"Track", "state":"Artist — Album",
+                "type":2, "status_display_type":2, "details":"Track — Artist", "state":"Album",
                 "timestamps":{"start":970,"end":1150}
             })
         );
@@ -226,7 +226,7 @@ fn ipc_rejects_insecure_or_oversized_artwork_urls() {
             let (_, request) = receive(&mut stream);
             assert_eq!(
                 request["args"]["activity"],
-                json!({"type":2,"status_display_type":2,"details":"Track","state":"Artist — Album",
+                json!({"type":2,"status_display_type":2,"details":"Track — Artist","state":"Album",
                     "timestamps":{"start":970,"end":1150}})
             );
             ack(&mut stream, &request);
@@ -389,14 +389,14 @@ fn ipc_controller_recovers_from_peer_restart_with_latest_track_then_clears() {
         first.set_read_timeout(Some(at(2))).unwrap();
         ready(&mut first);
         let (_, request) = receive(&mut first);
-        assert_eq!(request["args"]["activity"]["details"], "Track");
+        assert_eq!(request["args"]["activity"]["details"], "Track — Artist");
         ack(&mut first, &request);
         drop(first);
         let (mut next, _) = listener.accept().unwrap();
         next.set_read_timeout(Some(at(2))).unwrap();
         ready(&mut next);
         let (_, request) = receive(&mut next);
-        assert_eq!(request["args"]["activity"]["details"], "Latest");
+        assert_eq!(request["args"]["activity"]["details"], "Latest — Artist");
         ack(&mut next, &request);
         let (_, clear) = receive(&mut next);
         assert!(clear["args"]["activity"].is_null());
